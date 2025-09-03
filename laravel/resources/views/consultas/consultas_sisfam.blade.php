@@ -1,24 +1,81 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <title>Consultas Sisfam</title>
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <style>
-            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-            th, td { padding: 8px; border: 1px solid #ddd }
-            th { background-color: #f2f2f2; }
-            .hidden { display: none; }
-        </style>
-        
-    </head>
-    <body>
-        
-        <h1>Consultas SISFAM</h1>
-        <label for="filtroSisfam">Filtrar por:</label>
-        <input type="text" id="filtroSisfam" placeholder="Filtrar...">
-        <table id="tabelaSisfam">
-            <thead>
+<head>
+    <meta charset="UTF-8">
+    <title>Consultas SISFAM</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        td, th { vertical-align: middle; }
+        .campo_editavel { position: relative; display: block; width: 100%; }
+        .botoes_edit { position: absolute; top: 50%; right: 0.25rem; transform: translateY(-50%); }
+        .input_editavel { padding-right: 2.5rem; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container my-4">
+    <h1 class="mb-4 text-center">Consultas SISFAM</h1>
+
+    <!-- Filtros -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label for="filtroSisfamCol" class="form-label">Filtrar por:</label>
+            <select id="filtroSisfamCol" class="form-select">
+                <option value="0">APAC</option>
+                <option value="1">Status Financeiro</option>
+                <option value="2">Autorizado</option>
+                <option value="3">Profissional Solicitante</option>
+                <option value="4">Prontuário</option>
+                <option value="5">Paciente</option>
+                <option value="6">CID</option>
+                <option value="7">Descrição do Procedimento</option>
+                <option value="8">Código do Procedimento</option>
+                <option value="9">Nome do Procedimento</option>
+                <option value="10">Tipo APAC</option>
+                <option value="11">Situação</option>
+                <option value="12">Motivo Perm Saída</option>
+                <option value="13">Solicitação</option>
+                <option value="14">Criação</option>
+                <option value="15">Atualização</option>
+                <option value="16">Validade</option>
+                <option value="17">Motivo Saída</option>
+                <option value="18">Localidade</option>
+                <option value="19">Sol Aut</option>
+                <option value="20">Situação APAC</option>
+                <option value="21">Cod Tabela string</option>
+                <option value="22">Descrição do Grupo</option>
+                <option value="23">Meta Mensal</option>
+                <option value="24">Multiplicador</option>
+                <option value="25">Área Especialidade</option>
+                <option value="26">Data Cirurgia</option>
+                <option value="27">Cirurgia < 18 meses</option>
+                <option value="28">Atendido por Dr. Marcelo</option>
+                <option value="29">Processo Associado</option>
+                <option value="30">APAC Emitida + 3 meses</option>
+                <option value="31">Total de registros</option>
+                <option value="32">Passível de Nova APAC</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="filtroSisfam" class="form-label">Pesquisar:</label>
+            <input type="text" id="filtroSisfam" class="form-control" placeholder="Digite para filtrar...">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button id="btnFiltrar" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Filtrar
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabela -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered align-middle" id="tabelaSisfam">
+            <thead class="table-dark text-center">
                 <tr>
                     <th>APAC</th>
                     <th>Status Financeiro</th>
@@ -55,7 +112,6 @@
                     <th>Passível de Nova APAC</th>
                 </tr>
             </thead>
-
             <tbody>
                 @foreach ($consultasSisfam as $consulta)
                 <tr>
@@ -91,125 +147,120 @@
                     <td>{{ $consulta->proc_associado }}</td>
                     <td>{{ $consulta->apac_emitida_mais_3_meses }}</td>
                     <td>{{ $consulta->total_registros }}</td>
-                    <td><input type="text"></td>
+
+                    <td>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <span class="campo_total_registros flex-grow-1" data-id="{{ $consulta->id }}">
+                                {{ $consulta->total_registros }}
+                            </span>
+                            <div class="ms-2">
+                                <button class="btn btn-sm btn-outline-primary editar" data-campo="total_registros">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success salvar d-none" data-campo="total_registros">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+
                 </tr>
                 @endforeach
+            </tbody>
         </table>
+    </div>
+</div>
 
-        <script>
-        //    function aplicarFiltro(inputId, tabelaId, colunaIndex) {
-        //        document.getElementById(inputId).addEventListener('keyup', function() {
-        //            let filtro = this.value.toLowerCase();
-        //            let linhas = document.querySelectorAll(`#${tabelaId} tbody tr`);
-//
-        //            linhas.forEach(function(linha) {
-        //                let texto = linha.cells[colunaIndex].textContent.toLowerCase();
-        //                linha.style.display = texto.includes(filtro) ? '' : 'none';
-        //            });
-        //        });
-        //    }
-//
-        //    aplicarFiltro('filtroSisfam', 'tabelaSisfam', 0); //FIltra os dados do Sisfam por nome de paciente
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-        document.addEventListener("DOMContentLoaded", function () {
-            
-            //Pega o token CSRF do Blade
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const tabela = document.getElementById('tabelaSisfam');
+    const filtroInput = document.getElementById('filtroSisfam');
+    const btnFiltro = document.getElementById('btnFiltroSisfam');
+    const filtroCol = document.getElementById('filtroSisfamCol');
 
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    function aplicarFiltro() {
+        const filtro = filtroInput.value.toLowerCase();
+        const colIndex = parseInt(filtroCol.value, 10);
 
-            //Clique no botão editar
-            document.querySelectorAll(".icone-btn.editar").forEach(botao => {
-                botao.addEventListener("click", function () {
-                    const campo = this.getAttribute("data-campo");
-                    const row = this.closest("tr");
-                    const span = row.querySelector(`.campo_${campo}`);
-
-                    const salvarBtn = row.querySelector(`.icone-btn.salvar[data-campo="${campo}"]`);
-                    const editarBtn = row.querySelector(`.icone-btn.editar[data-campo="${campo}"]`);
-
-                    if (!span) return;
-
-                    //Troca span por input
-                    const valorAtual = (span.textContent || "").trim();
-                    const input = document.createElement("input");
-                    input.type = "text";
-                    input.value = valorAtual;
-                    input.dataset.id = span.dataset.id;
-                    input.dataset.campo = campo;
-                    input.className = `input_${campo}`;
-
-                    span.replaceWith(input);
-
-                    if(editarBtn) editarBtn.style.display = "none";
-                    if (salvarBtn) salvarBtn.style.display = "inline-block";
-                });
-            });
-
-            //Clique no botão Salvar
-            document.querySelectorAll(".icone-btn.salvar").forEach(botao => {
-                botao.addEventListener("click", function () {
-                    const campo = this.getAttribute("data-campo");
-                    const row = this.closest("tr");
-                    const input = row.querySelector(`input[data-campo="${campo}"]`);
-
-                    const editarBtn = row.querySelector(`.icone-btn.editar[data-campo="${campo}"]`);
-                    const salvarBtn = row.querySelector(`.icone-btn.salvar[data-campo="${campo}"]`);
-
-                    if (!input) {
-                        alert("Nada para salvar!");
-                        return;
-                    }
-
-                    const id = input.dataset.id;
-                    const valor = input.value;
-
-                    fetch("{{ route('consultas.updateCampo') }}", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Accept": "application/json",
-                            "X-CSRF-TOKEN": csrfToken
-                        },
-                        credentials:"same-origin",
-                        body: JSON.stringify({ id, campo, valor })
-                    })
-
-                    .then(async (response) => {
-                        if (!response.ok) {
-                            const txt = await response.text();
-                            throw new Error(`HTTP ${response.status}: ${txt.slice(0, 200)}`);
-                        }
-                        return response.json();
-                    })
-
-                    .then(data => {
-                        if (data && data.success) {
-
-                            //Troca input de volta por span atualizado
-
-                            const span = document.createElement("span");
-                            span.className = `campo_${campo}`;
-                            span.dataset.id = id;
-
-                            span.textContent = data.valor ?? "";
-
-                            input.replaceWith(span);
-
-                            if(salvarBtn) salvarBtn.style.display = "none";
-                            if(editarBtn) editarBtn.style.display = "inline-block";
-                        } else {
-                            alert("Erro ao salvar!");
-                            console.error("Resposta inesperada: ", data);
-                        }
-                    })
-                    .catch((err) => {
-                        alert("Erro na requisição!");
-                        console.error(err);
-                    });
-                });
-            });
+        Array.from(tabela.tBodies[0].rows).forEach(row => {
+            const cell = row.cells[colIndex];
+            row.style.display = cell && cell.textContent.toLowerCase().includes(filtro) ? '' : 'none';
         });
-        </script>
+    }
 
-    </body>
+    filtroInput.addEventListener('keyup', (e) => { if(e.key === 'Enter') aplicarFiltro(); });
+    btnFiltro.addEventListener('click', aplicarFiltro);
+
+    // Editar/Salvar
+    tabela.querySelectorAll('.editar').forEach(botao => {
+        botao.addEventListener('click', function () {
+            const campo = this.dataset.campo;
+            const row = this.closest('tr');
+            const span = row.querySelector(`.campo_${campo}`);
+            const salvarBtn = row.querySelector(`.salvar[data-campo="${campo}"]`);
+            const editarBtn = this;
+
+            if (!span) return;
+
+            const valorAtual = (span.textContent || "").trim();
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = valorAtual;
+            input.dataset.id = span.dataset.id;
+            input.dataset.campo = campo;
+            input.className = "form-control form-control-sm input_editavel";
+
+            span.replaceWith(input);
+            editarBtn.classList.add("d-none");
+            salvarBtn.classList.remove("d-none");
+        });
+    });
+
+    tabela.querySelectorAll('.salvar').forEach(botao => {
+        botao.addEventListener('click', function () {
+            const campo = this.dataset.campo;
+            const row = this.closest('tr');
+            const input = row.querySelector(`input[data-campo="${campo}"]`);
+            const editarBtn = row.querySelector(`.editar[data-campo="${campo}"]`);
+            const salvarBtn = this;
+
+            if (!input) return alert("Nada para salvar!");
+
+            const id = input.dataset.id;
+            const valor = input.value;
+
+            fetch("{{ route('consultas.updateCampo') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                },
+                body: JSON.stringify({ id, campo, valor })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.success) {
+                    const span = document.createElement('span');
+                    span.className = `campo_${campo} d-block`;
+                    span.dataset.id = id;
+                    span.textContent = data.valor ?? '';
+                    input.replaceWith(span);
+
+                    salvarBtn.classList.add("d-none");
+                    editarBtn.classList.remove("d-none");
+                } else {
+                    alert("Erro ao salvar!");
+                }
+            })
+            .catch(err => { console.error(err); alert("Erro na requisição!"); });
+        });
+    });
+});
+</script>
+</body>
 </html>

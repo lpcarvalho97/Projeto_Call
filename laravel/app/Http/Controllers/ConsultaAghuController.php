@@ -4,7 +4,6 @@
 
     use App\Http\Controllers\Controller;
     use App\Models\ConsultaAghu;
-    use Illuminate\Http\JsonResponse;
     use Illuminate\Http\Request;
 
     class ConsultaAghuController extends Controller
