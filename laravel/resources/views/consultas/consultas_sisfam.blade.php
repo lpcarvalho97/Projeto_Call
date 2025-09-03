@@ -97,22 +97,119 @@
         </table>
 
         <script>
-            function aplicarFiltro(inputId, tabelaId, colunaIndex) {
-                document.getElementById(inputId).addEventListener('keyup', function() {
-                    let filtro = this.value.toLowerCase();
-                    let linhas = document.querySelectorAll(`#${tabelaId} tbody tr`);
+        //    function aplicarFiltro(inputId, tabelaId, colunaIndex) {
+        //        document.getElementById(inputId).addEventListener('keyup', function() {
+        //            let filtro = this.value.toLowerCase();
+        //            let linhas = document.querySelectorAll(`#${tabelaId} tbody tr`);
+//
+        //            linhas.forEach(function(linha) {
+        //                let texto = linha.cells[colunaIndex].textContent.toLowerCase();
+        //                linha.style.display = texto.includes(filtro) ? '' : 'none';
+        //            });
+        //        });
+        //    }
+//
+        //    aplicarFiltro('filtroSisfam', 'tabelaSisfam', 0); //FIltra os dados do Sisfam por nome de paciente
 
-                    linhas.forEach(function(linha) {
-                        let texto = linha.cells[colunaIndex].textContent.toLowerCase();
-                        linha.style.display = texto.includes(filtro) ? '' : 'none';
+        document.addEventListener("DOMContentLoaded", function () {
+            
+            //Pega o token CSRF do Blade
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            //Clique no botão editar
+            document.querySelectorAll(".icone-btn.editar").forEach(botao => {
+                botao.addEventListener("click", function () {
+                    const campo = this.getAttribute("data-campo");
+                    const row = this.closest("tr");
+                    const span = row.querySelector(`.campo_${campo}`);
+
+                    const salvarBtn = row.querySelector(`.icone-btn.salvar[data-campo="${campo}"]`);
+                    const editarBtn = row.querySelector(`.icone-btn.editar[data-campo="${campo}"]`);
+
+                    if (!span) return;
+
+                    //Troca span por input
+                    const valorAtual = (span.textContent || "").trim();
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.value = valorAtual;
+                    input.dataset.id = span.dataset.id;
+                    input.dataset.campo = campo;
+                    input.className = `input_${campo}`;
+
+                    span.replaceWith(input);
+
+                    if(editarBtn) editarBtn.style.display = "none";
+                    if (salvarBtn) salvarBtn.style.display = "inline-block";
+                });
+            });
+
+            //Clique no botão Salvar
+            document.querySelectorAll(".icone-btn.salvar").forEach(botao => {
+                botao.addEventListener("click", function () {
+                    const campo = this.getAttribute("data-campo");
+                    const row = this.closest("tr");
+                    const input = row.querySelector(`input[data-campo="${campo}"]`);
+
+                    const editarBtn = row.querySelector(`.icone-btn.editar[data-campo="${campo}"]`);
+                    const salvarBtn = row.querySelector(`.icone-btn.salvar[data-campo="${campo}"]`);
+
+                    if (!input) {
+                        alert("Nada para salvar!");
+                        return;
+                    }
+
+                    const id = input.dataset.id;
+                    const valor = input.value;
+
+                    fetch("{{ route('consultas.updateCampo') }}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json",
+                            "X-CSRF-TOKEN": csrfToken
+                        },
+                        credentials:"same-origin",
+                        body: JSON.stringify({ id, campo, valor })
+                    })
+
+                    .then(async (response) => {
+                        if (!response.ok) {
+                            const txt = await response.text();
+                            throw new Error(`HTTP ${response.status}: ${txt.slice(0, 200)}`);
+                        }
+                        return response.json();
+                    })
+
+                    .then(data => {
+                        if (data && data.success) {
+
+                            //Troca input de volta por span atualizado
+
+                            const span = document.createElement("span");
+                            span.className = `campo_${campo}`;
+                            span.dataset.id = id;
+
+                            span.textContent = data.valor ?? "";
+
+                            input.replaceWith(span);
+
+                            if(salvarBtn) salvarBtn.style.display = "none";
+                            if(editarBtn) editarBtn.style.display = "inline-block";
+                        } else {
+                            alert("Erro ao salvar!");
+                            console.error("Resposta inesperada: ", data);
+                        }
+                    })
+                    .catch((err) => {
+                        alert("Erro na requisição!");
+                        console.error(err);
                     });
                 });
-            }
-
-            aplicarFiltro('filtroSisfam', 'tabelaSisfam', 0); //FIltra os dados do Sisfam por nome de paciente
+            });
+        });
         </script>
-
-
 
     </body>
 </html>
